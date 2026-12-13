@@ -1,0 +1,31 @@
+title: Suspicious PowerShell Encoded Command
+id: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee   # regenerate: uuidgen / [guid]::NewGuid()
+status: experimental
+description: Detects PowerShell invoked with a Base64-encoded command, a common
+  way to obfuscate execution (e.g. download cradles, reverse shells).
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+author: Sachin Aryal
+date: 2026/12/06
+tags:
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_img:
+    - Image|endswith: '\powershell.exe'
+    - Image|endswith: '\pwsh.exe'
+  selection_flags:
+    CommandLine|contains:
+      - '-EncodedCommand'
+      - '-enc '
+      - ' -e '
+  filter_known_admin:
+    CommandLine|contains:
+      - 'C:\Program Files\Contoso\ManagementAgent'
+  condition: selection_img and selection_flags and not filter_known_admin
+falsepositives:
+  - Legitimate installer or management scripts (add to filter_known_admin)
+level: medium
